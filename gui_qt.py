@@ -4,18 +4,15 @@ Crypto Wallet Mixer - Qt6 GUI Interface
 Native macOS-compatible GUI using PyQt6
 """
 import sys
-import os
-from typing import Optional
 
 try:
     from PyQt6.QtWidgets import (
         QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
         QLabel, QPushButton, QTextEdit, QComboBox, QLineEdit,
-        QFrame, QScrollArea, QProgressBar, QMessageBox, QInputDialog,
-        QFileDialog, QSplitter
+        QFrame, QMessageBox, QFileDialog, QSplitter
     )
-    from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QObject, QThread, QUrl
-    from PyQt6.QtGui import QFont, QAction, QIcon
+    from PyQt6.QtCore import Qt, pyqtSignal, QObject, QThread
+    from PyQt6.QtGui import QFont, QAction
 except ImportError as e:
     print(f"❌ PyQt6 is required: pip install PyQt6 PyQt6-Qt6")
     print(f"Error: {e}")
@@ -65,14 +62,15 @@ class CryptoWalletMixerQt(QMainWindow):
         self.resize(1000, 700)
         self.center_window()
 
-    def center_window(self):
+    def center_window(self) -> None:
         """Center window on screen"""
         frame_geometry = self.frameGeometry()
         screen = self.screen().availableGeometry().center()
         frame_geometry.moveCenter(screen)
         self.move(frame_geometry.topLeft())
 
-    def init_ui(self):
+
+    def init_ui(self) -> None:
         """Initialize the user interface"""
         # Create central widget
         central_widget = QWidget()
