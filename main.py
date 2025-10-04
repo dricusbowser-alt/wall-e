@@ -2,12 +2,24 @@
 """
 Crypto Wallet Mixer - Main CLI Interface
 """
+import os
 import argparse
 import sys
 from typing import Optional
 from config import Config
 from wallet import WalletManager
 from transaction import TransactionDistributor, FeeEstimator
+
+# Set Tk deprecation warning environment variable
+os.environ['TK_SILENCE_DEPRECATION'] = '1'
+
+# Check for GUI availability
+has_gui: bool
+try:
+    import tkinter as tk  # type: ignore
+    has_gui = True
+except ImportError:
+    has_gui = False
 
 class CryptoWalletMixer:
     """Main application class"""
@@ -183,10 +195,34 @@ class CryptoWalletMixer:
         with open(output_file, 'w') as f:
             f.write(f"# {currency} Wallet Addresses\n")
             f.write(f"# Generated: {self.config.config.get('created_at', 'N/A')}\n\n")
-            for i, wallet in enumerate(wallets, 1):
+            for wallet in wallets:
                 f.write(f"{wallet['address']}\n")
         
         print(f"✅ Exported {len(wallets)} addresses to {output_file}")
+
+
+def launch_gui():
+    """Launch Qt6 GUI with native macOS support"""
+    try:
+        # Import Qt GUI module
+        from gui_qt import launch_qt_gui  # type: ignore
+
+        print("🚀 Launching Crypto Wallet Mixer Qt GUI...")
+        print("This is a native macOS application built with PyQt6")
+
+        # Launch Qt application
+        launch_qt_gui()
+
+    except ImportError as e:
+        print(f"❌ PyQt6 not available: {e}")
+        print("Install PyQt6: pip install PyQt6 PyQt6-Qt6")
+        print("Then try again: python main.py gui")
+        sys.exit(1)
+    except Exception as e:
+        print(f"❌ Error launching Qt GUI: {e}")
+        print("This shouldn't happen with a properly installed PyQt6.")
+        print("Try using the CLI commands instead: python main.py --help")
+        sys.exit(1)
 
 
 def main():
@@ -198,18 +234,21 @@ def main():
 Examples:
   # Initialize platform wallet
   python main.py init --currency BTC
-  
+
   # Generate 10 distribution wallets
   python main.py generate --currency BTC --count 10
-  
+
   # Create distribution plan
   python main.py distribute --currency BTC --amount 1.0 --wallets 10
-  
+
   # List all wallets
   python main.py list
-  
+
   # Export addresses
   python main.py export --currency BTC --output addresses.txt
+
+  # Launch GUI
+  python main.py gui
         """
     )
     
@@ -239,7 +278,10 @@ Examples:
     export_parser = subparsers.add_parser('export', help='Export wallet addresses')
     export_parser.add_argument('--currency', '-c', required=True, help='Currency')
     export_parser.add_argument('--output', '-o', required=True, help='Output file')
-    
+
+    # GUI command
+    _ = subparsers.add_parser('gui', help='Launch graphical user interface')
+
     args = parser.parse_args()
     
     if not args.command:
@@ -253,13 +295,13 @@ Examples:
     try:
         if args.command == 'init':
             app.init_platform_wallet(args.currency)
-        
+
         elif args.command == 'generate':
             app.generate_wallets(args.currency, args.count)
-        
+
         elif args.command == 'list':
             app.list_wallets(args.currency)
-        
+
         elif args.command == 'distribute':
             app.create_distribution_plan(
                 args.currency,
@@ -267,10 +309,18 @@ Examples:
                 args.wallets,
                 randomize=not args.no_randomize
             )
-        
+
         elif args.command == 'export':
             app.export_addresses(args.currency, args.output)
-    
+
+        elif args.command == 'gui':
+            if not has_gui:
+                print("❌ GUI dependencies not available. Please install tkinter or run on a system with GUI support.")
+                sys.exit(1)
+
+            # Launch GUI with improved error handling
+            launch_gui()
+
     except Exception as e:
         print(f"\n❌ Error: {str(e)}")
         sys.exit(1)

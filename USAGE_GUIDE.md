@@ -2,6 +2,10 @@
 
 This guide provides detailed instructions on how to use the Crypto Wallet Mixer.
 
+You can use the tool in two ways:
+- **Command Line Interface (CLI)**: `python main.py [command]`
+- **Graphical User Interface (GUI)**: `python main.py gui` (CLI recommended for macOS users)
+
 ## ⚠️ Important Security Notice
 
 - **Never share your private keys or mnemonic phrases**

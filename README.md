@@ -36,31 +36,55 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## macOS Notes
+
+**Important:** The GUI is only available via `python main.py gui`. Direct execution of `python gui.py` will fail due to macOS Tkinter compatibility issues. The CLI commands work reliably on all platforms.
+
 ## Usage
 
-### Initialize the Platform Wallet
+### Command Line Interface
+
+#### Initialize the Platform Wallet
 
 ```bash
 python main.py init --currency BTC
 ```
 
-### Generate Multiple Wallets
+#### Generate Multiple Wallets
 
 ```bash
 python main.py generate --count 10 --currency BTC
 ```
 
-### Distribute Funds
+#### Distribute Funds
 
 ```bash
 python main.py distribute --amount 1.0 --currency BTC --wallets 10
 ```
 
-### View Wallet Information
+#### View Wallet Information
 
 ```bash
 python main.py list
 ```
+
+#### Export Addresses
+
+```bash
+python main.py export --currency BTC --output addresses.txt
+```
+
+### Graphical User Interface (GUI)
+
+Launch the user-friendly GUI application:
+
+```bash
+python main.py gui
+```
+
+**MAC OS COMPATIBILITY NOTE**: The GUI has known compatibility issues on macOS due to Tkinter limitations. If you encounter errors like "this isn't a Tk applicationNULL main window", the CLI interface will work reliably. The CLI commands provide full functionality equivalent to the GUI.
+
+The GUI provides an intuitive tabbed interface for all wallet management functions when available.
 
 ## Security Considerations
 

@@ -2,46 +2,61 @@
 Transaction distribution system for obfuscating fund origins
 """
 import random
-import time
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Any, TypedDict, cast
 from decimal import Decimal, ROUND_DOWN
 from datetime import datetime
 
+class Transaction(TypedDict):
+    wallet_index: int
+    wallet_address: str
+    amount: float
+    delay_seconds: int
+    cumulative_delay: int
+    estimated_time: float
+
+class DistributionPlan(TypedDict):
+    currency: str
+    total_amount: float
+    num_wallets: int
+    transactions: List[Transaction]
+    total_delay: int
+    created_at: str
+
 class TransactionDistributor:
     """Handles distribution of funds across multiple wallets"""
-    
-    def __init__(self, config):
+
+    def __init__(self, config: Any) -> None:
         self.config = config
     
     def calculate_distribution(
-        self, 
-        total_amount: float, 
+        self,
+        total_amount: float,
         num_wallets: int,
         randomize: bool = True,
         min_amount: float = 0.001
     ) -> List[Tuple[int, float]]:
         """
         Calculate how to distribute funds across wallets
-        
+
         Args:
             total_amount: Total amount to distribute
             num_wallets: Number of wallets to distribute to
             randomize: Whether to randomize amounts (recommended for privacy)
             min_amount: Minimum amount per wallet
-        
+
         Returns:
             List of (wallet_index, amount) tuples
         """
         if total_amount <= 0:
             raise ValueError("Total amount must be positive")
-        
+
         if num_wallets <= 0:
             raise ValueError("Number of wallets must be positive")
-        
+
         if min_amount * num_wallets > total_amount:
             raise ValueError("Total amount too small for minimum distribution")
-        
-        distributions = []
+
+        distributions: List[Tuple[int, float]] = []
         
         if randomize:
             # Generate random weights
@@ -108,12 +123,12 @@ class TransactionDistributor:
         """
         if not randomize:
             return [min_delay] * num_transactions
-        
-        delays = []
+
+        delays: List[int] = []
         for _ in range(num_transactions):
             delay = random.randint(min_delay, max_delay)
             delays.append(delay)
-        
+
         return delays
     
     def create_distribution_plan(
@@ -126,7 +141,7 @@ class TransactionDistributor:
         min_amount: float = 0.001,
         min_delay: int = 60,
         max_delay: int = 3600
-    ) -> Dict:
+    ) -> DistributionPlan:
         """
         Create a complete distribution plan
         
@@ -159,7 +174,7 @@ class TransactionDistributor:
             indices = list(range(num_wallets))
         
         # Create transaction plan
-        transactions = []
+        transactions: List[Transaction] = []
         cumulative_delay = 0
         
         for idx in indices:
@@ -176,18 +191,18 @@ class TransactionDistributor:
                 "estimated_time": datetime.now().timestamp() + cumulative_delay
             })
         
-        plan = {
+        plan = cast(DistributionPlan, {
             "currency": currency,
             "total_amount": total_amount,
             "num_wallets": num_wallets,
             "transactions": transactions,
             "total_delay": cumulative_delay,
             "created_at": datetime.now().isoformat()
-        }
-        
+        })
+
         return plan
     
-    def simulate_distribution(self, plan: Dict) -> None:
+    def simulate_distribution(self, plan: DistributionPlan) -> None:
         """
         Simulate the distribution (for testing/demonstration)
         This would be replaced with actual blockchain transactions
@@ -215,7 +230,7 @@ class TransactionDistributor:
             "timestamp": datetime.now().isoformat()
         })
     
-    def get_transaction_history(self) -> List[Dict]:
+    def get_transaction_history(self) -> List[Dict[str, Any]]:
         """Get all transaction history"""
         return self.config.config.get("transaction_history", [])
 

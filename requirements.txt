@@ -5,4 +5,7 @@ mnemonic==0.20
 bip32==3.4
 ecdsa==0.18.0
 requests==2.31.0
+urllib3<2.0.0
 python-dotenv==1.0.0
+PyQt6==6.7.1
+PyQt6-Qt6==6.7.3

@@ -1,14 +1,11 @@
 """
 Wallet generation and management for multiple cryptocurrencies
 """
-import os
-import secrets
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Any
 from mnemonic import Mnemonic
-from bip32 import BIP32
+from bip32 import BIP32  # type: ignore
 import hashlib
-from ecdsa import SigningKey, SECP256k1
-from web3 import Web3
+from web3 import Web3  # type: ignore
 
 class WalletGenerator:
     """Generates wallets for various cryptocurrencies"""
@@ -24,7 +21,7 @@ class WalletGenerator:
         """Convert mnemonic to seed"""
         return self.mnemo.to_seed(mnemonic, passphrase)
     
-    def generate_ethereum_wallet(self, mnemonic: str = None) -> Dict[str, str]:
+    def generate_ethereum_wallet(self, mnemonic: Optional[str] = None) -> Dict[str, str]:
         """
         Generate an Ethereum wallet
         Returns: {address, private_key, mnemonic}
@@ -33,10 +30,10 @@ class WalletGenerator:
             mnemonic = self.generate_mnemonic()
         
         seed = self.mnemonic_to_seed(mnemonic)
-        bip32_ctx = BIP32.from_seed(seed)
-        
+        bip32_ctx = BIP32.from_seed(seed)  # type: ignore
+
         # ETH derivation path: m/44'/60'/0'/0/0
-        derived_key = bip32_ctx.get_privkey_from_path("m/44'/60'/0'/0/0")
+        derived_key = bip32_ctx.get_privkey_from_path("m/44'/60'/0'/0/0")  # type: ignore
         
         # Create Web3 account
         account = Web3().eth.account.from_key(derived_key)
@@ -48,7 +45,7 @@ class WalletGenerator:
             "currency": "ETH"
         }
     
-    def generate_bitcoin_wallet(self, mnemonic: str = None) -> Dict[str, str]:
+    def generate_bitcoin_wallet(self, mnemonic: Optional[str] = None) -> Dict[str, str]:
         """
         Generate a Bitcoin wallet
         Returns: {address, private_key, mnemonic}
@@ -57,11 +54,11 @@ class WalletGenerator:
             mnemonic = self.generate_mnemonic()
         
         seed = self.mnemonic_to_seed(mnemonic)
-        bip32_ctx = BIP32.from_seed(seed)
-        
+        bip32_ctx = BIP32.from_seed(seed)  # type: ignore
+
         # BTC derivation path: m/44'/0'/0'/0/0
-        derived_key = bip32_ctx.get_privkey_from_path("m/44'/0'/0'/0/0")
-        pubkey = bip32_ctx.get_pubkey_from_path("m/44'/0'/0'/0/0")
+        derived_key = bip32_ctx.get_privkey_from_path("m/44'/0'/0'/0/0")  # type: ignore
+        pubkey = bip32_ctx.get_pubkey_from_path("m/44'/0'/0'/0/0")  # type: ignore
         
         # Generate P2PKH address
         address = self._pubkey_to_p2pkh_address(pubkey)
@@ -124,7 +121,7 @@ class WalletGenerator:
         Generate multiple independent wallets for a currency
         Each wallet has a unique mnemonic for maximum privacy
         """
-        wallets = []
+        wallets: List[Dict[str, str]] = []
         
         for i in range(count):
             if currency.upper() == "ETH":
@@ -134,12 +131,12 @@ class WalletGenerator:
             else:
                 raise ValueError(f"Unsupported currency: {currency}")
             
-            wallet["index"] = i
+            wallet["index"] = str(i)
             wallets.append(wallet)
         
         return wallets
     
-    def generate_wallet(self, currency: str, mnemonic: str = None) -> Dict[str, str]:
+    def generate_wallet(self, currency: str, mnemonic: Optional[str] = None) -> Dict[str, str]:
         """Generate a single wallet for the specified currency"""
         currency = currency.upper()
         
@@ -153,8 +150,8 @@ class WalletGenerator:
 
 class WalletManager:
     """Manages platform and generated wallets"""
-    
-    def __init__(self, config):
+
+    def __init__(self, config: Any):
         self.config = config
         self.generator = WalletGenerator()
     
@@ -185,7 +182,7 @@ class WalletManager:
         
         return wallets
     
-    def get_all_wallets(self, currency: str) -> Dict[str, any]:
+    def get_all_wallets(self, currency: str) -> Dict[str, Any]:
         """Get all wallets for a currency"""
         return {
             "platform_wallet": self.config.get_platform_wallet(currency),

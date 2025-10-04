@@ -18,7 +18,15 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### Common Commands
+### Launch GUI
+```bash
+# Launch graphical interface (recommended for beginners)
+python gui.py
+# OR
+python3 gui.py
+```
+
+### Common Commands (CLI)
 ```bash
 # Initialize platform wallet for a currency
 python main.py init --currency BTC
@@ -47,24 +55,29 @@ python main.py <command> --help
 
 ### High-Level Structure
 
-The application is organized into four main modules that work together:
+The application is organized into five main modules that work together:
 
 1. **main.py** - CLI interface and orchestration
    - `CryptoWalletMixer` class coordinates all operations
    - Uses argparse for command-line interface
    - Subcommands: init, generate, list, distribute, export
 
-2. **wallet.py** - Wallet generation and cryptography
+2. **gui.py** - Graphical user interface (tkinter-based)
+   - `CryptoWalletMixerGUI` class provides tabbed GUI
+   - Five tabs: Initialize, Generate, Distribute, List, Export
+   - User-friendly alternative to CLI with same functionality
+
+3. **wallet.py** - Wallet generation and cryptography
    - `WalletGenerator` - Creates BIP32/BIP39 HD wallets for ETH and BTC
    - `WalletManager` - Manages platform and distribution wallets
    - Each wallet generated with unique mnemonic (not derived from same seed)
 
-3. **transaction.py** - Transaction distribution logic
+4. **transaction.py** - Transaction distribution logic
    - `TransactionDistributor` - Calculates randomized amounts and timing
    - `FeeEstimator` - Estimates gas/transaction fees
    - Creates distribution plans with privacy-focused randomization
 
-4. **config.py** - Configuration persistence
+5. **config.py** - Configuration persistence
    - `Config` class manages JSON-based storage
    - Stores platform wallets, generated wallets, transaction history
    - Default location: `~/.crypto-wallet-mixer/config.json`
